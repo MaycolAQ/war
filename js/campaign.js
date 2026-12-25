@@ -4,9 +4,9 @@
 
   const STORAGE_KEY = 'kursk1943-campaign-v1';
   const missions = [
-    { id: 1, name: 'El puesto avanzado', mapName: 'EL PUESTO AVANZADO', type: 'RECONOCIMIENTO ARMADO', description: 'Una patrulla alemana bloquea la carretera de abastecimiento. Despeja la zona para asegurar el avance del batallón.', difficulty: 1, duration: '5–8 MIN', objective: 'Destruye al Tiger I enemigo', reward: 150 },
-    { id: 2, name: 'Cruce del Psel', mapName: 'CRUCE DEL PSEL', type: 'ASALTO ACORAZADO', description: 'Las fuerzas enemigas protegen un cruce clave. Rompe su defensa y asegura una ruta para las unidades de apoyo.', difficulty: 2, duration: '8–12 MIN', objective: 'Asegura el cruce y elimina al Tiger I', reward: 250 },
-    { id: 3, name: 'Camino a Prokhorovka', mapName: 'CAMINO A PROKHOROVKA', type: 'OFENSIVA DECISIVA', description: 'El último cinturón defensivo separa a tu unidad de Prokhorovka. Avanza y neutraliza la resistencia blindada.', difficulty: 3, duration: '10–15 MIN', objective: 'Abre la ruta a Prokhorovka', reward: 400 }
+    { id: 1, name: 'El puesto avanzado', mapName: 'EL PUESTO AVANZADO', type: 'RECONOCIMIENTO ARMADO', description: 'Coloca infantería al frente, tanques detrás y artillería en retaguardia. Despeja el puesto enemigo.', difficulty: 1, duration: '5–8 MIN', objective: 'Destruye todas las unidades enemigas', reward: 150 },
+    { id: 2, name: 'Cruce del Psel', mapName: 'CRUCE DEL PSEL', type: 'ASALTO ACORAZADO', description: 'La infantería protege el avance, los tanques sostienen la línea y la artillería alcanza desde atrás. Rompe la defensa.', difficulty: 2, duration: '8–12 MIN', objective: 'Asegura el cruce y elimina la resistencia', reward: 250 },
+    { id: 3, name: 'Camino a Prokhorovka', mapName: 'CAMINO A PROKHOROVKA', type: 'OFENSIVA DECISIVA', description: 'Mantén la formación de combate: infantería delante, blindados en el centro y artillería detrás. Conquista el sector.', difficulty: 3, duration: '10–15 MIN', objective: 'Abre la ruta a Prokhorovka', reward: 400 }
   ];
 
   let campaign = loadCampaign();
@@ -70,6 +70,7 @@
 
   function showBattle() {
     if (!isUnlocked(selectedMission)) return;
+    window.activeMissionId = selectedMission;
     $('campaign-screen').classList.add('is-hidden');
     $('battle-screen').classList.remove('is-hidden');
     $('battle-mission-name').textContent = missions[selectedMission - 1].mapName;

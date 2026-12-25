@@ -12,6 +12,7 @@ class Unit {
     this.moveRange = cfg.moveRange;
     this.attackRange = cfg.attackRange;
     this.damage = cfg.damage;
+    this.role = cfg.role || 'tank';
     this.col = cfg.col;
     this.row = cfg.row;
     this.hasMoved = false;
@@ -83,6 +84,50 @@ class Unit {
     ctx.ellipse(0, 16, 22, 7, 0, 0, Math.PI * 2);
     ctx.fill();
     const isUSSR = this.faction === 'USSR';
+    if (this.role === 'infantry') {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 17, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isUSSR ? '#60745a' : '#6b5d52';
+      ctx.fillRect(-10, -12, 20, 22);
+      ctx.fillStyle = isUSSR ? '#b6c5a1' : '#a99a8b';
+      ctx.beginPath();
+      ctx.arc(0, -17, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isUSSR ? '#39ff14' : '#ff006e';
+      ctx.fillRect(-1, -12, 2, 23);
+      ctx.strokeStyle = isUSSR ? '#39ff14' : '#ff006e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(4, -5);
+      ctx.lineTo(18, -12);
+      ctx.stroke();
+    } else if (this.role === 'artillery') {
+      ctx.fillStyle = '#090b1a';
+      ctx.fillRect(-21, 4, 42, 9);
+      ctx.fillStyle = isUSSR ? '#677a45' : '#8a6a64';
+      ctx.fillRect(-14, -8, 28, 14);
+      ctx.strokeStyle = isUSSR ? '#b4c37e' : '#d6a094';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(isUSSR ? 27 : -27, -19);
+      ctx.stroke();
+      ctx.fillStyle = isUSSR ? '#39ff14' : '#ff006e';
+      ctx.beginPath();
+      ctx.arc(-12, 10, 4, 0, Math.PI * 2);
+      ctx.arc(12, 10, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isUSSR ? '#39ff14' : '#ff006e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-12, 10);
+      ctx.lineTo(-12, 0);
+      ctx.moveTo(12, 10);
+      ctx.lineTo(12, 0);
+      ctx.stroke();
+    } else {
     const hullColor = isUSSR ? '#39ff14' : '#ff006e';
     const turretColor = isUSSR ? '#b7ff5e' : '#ff78ae';
     ctx.fillStyle = '#090b1a';
@@ -103,6 +148,7 @@ class Unit {
     ctx.font = 'bold 8px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(isUSSR ? '★' : '✚', 0, 0);
+    }
     const hpPct = this.hp / this.maxHp;
     ctx.fillStyle = 'rgba(0,0,0,0.75)';
     ctx.fillRect(-20, -30, 40, 4);
