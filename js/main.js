@@ -51,10 +51,44 @@ window.addEventListener('resize', () => {
 
 function setupBoard() {
   board.layout(W, H);
-  units = [
-    new Unit({ id: 't34-1', faction: 'USSR', name: 'T-34/76', maxHp: 100, moveRange: 2, attackRange: 2, damage: 28, col: 1, row: 3 }),
-    new Unit({ id: 'tiger-1', faction: 'GER', name: 'Tiger I', maxHp: 150, moveRange: 1, attackRange: 2, damage: 48, col: 6, row: 4 })
+  const mission = window.activeMissionId || 1;
+  const soviet = [
+    new Unit({ id: 'inf-1', faction: 'USSR', role: 'infantry', name: 'Infantería', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 1, row: 5 }),
+    new Unit({ id: 'tank-1', faction: 'USSR', role: 'tank', name: 'T-34/76', maxHp: 100, moveRange: 2, attackRange: 3, damage: 28, col: 1, row: 6 }),
+    new Unit({ id: 'art-1', faction: 'USSR', role: 'artillery', name: 'Artillería ZIS-3', maxHp: 55, moveRange: 1, attackRange: 4, damage: 38, col: 2, row: 7 })
   ];
+  if (mission >= 2) {
+    soviet.push(
+      new Unit({ id: 'inf-2', faction: 'USSR', role: 'infantry', name: 'Infantería', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 3, row: 5 }),
+      new Unit({ id: 'tank-2', faction: 'USSR', role: 'tank', name: 'T-34/76', maxHp: 100, moveRange: 2, attackRange: 3, damage: 28, col: 3, row: 6 })
+    );
+  }
+  if (mission >= 3) {
+    soviet.push(
+      new Unit({ id: 'inf-3', faction: 'USSR', role: 'infantry', name: 'Infantería', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 5, row: 5 }),
+      new Unit({ id: 'tank-3', faction: 'USSR', role: 'tank', name: 'IS-2', maxHp: 125, moveRange: 2, attackRange: 3, damage: 34, col: 5, row: 6 }),
+      new Unit({ id: 'art-2', faction: 'USSR', role: 'artillery', name: 'Artillería BM-13', maxHp: 55, moveRange: 1, attackRange: 5, damage: 42, col: 6, row: 7 })
+    );
+  }
+  const german = [
+    new Unit({ id: 'ger-inf-1', faction: 'GER', role: 'infantry', name: 'Infantería alemana', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 6, row: 2 }),
+    new Unit({ id: 'ger-tank-1', faction: 'GER', role: 'tank', name: 'Panzer IV', maxHp: 105, moveRange: 1, attackRange: 3, damage: 30, col: 6, row: 1 }),
+    new Unit({ id: 'ger-art-1', faction: 'GER', role: 'artillery', name: 'Artillería', maxHp: 55, moveRange: 1, attackRange: 4, damage: 36, col: 5, row: 0 })
+  ];
+  if (mission >= 2) {
+    german.push(
+      new Unit({ id: 'ger-inf-2', faction: 'GER', role: 'infantry', name: 'Infantería alemana', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 4, row: 2 }),
+      new Unit({ id: 'ger-tank-2', faction: 'GER', role: 'tank', name: 'Tiger I', maxHp: 150, moveRange: 1, attackRange: 3, damage: 48, col: 4, row: 1 })
+    );
+  }
+  if (mission >= 3) {
+    german.push(
+      new Unit({ id: 'ger-inf-3', faction: 'GER', role: 'infantry', name: 'Infantería alemana', maxHp: 45, moveRange: 2, attackRange: 1, damage: 16, col: 2, row: 2 }),
+      new Unit({ id: 'ger-tank-3', faction: 'GER', role: 'tank', name: 'Tiger II', maxHp: 165, moveRange: 1, attackRange: 3, damage: 52, col: 2, row: 1 }),
+      new Unit({ id: 'ger-art-2', faction: 'GER', role: 'artillery', name: 'Artillería', maxHp: 55, moveRange: 1, attackRange: 5, damage: 42, col: 1, row: 0 })
+    );
+  }
+  units = [...soviet, ...german];
   turnoActual = 'USSR';
   estadoPartida = 'jugando';
   selectedUnit = null;
@@ -72,12 +106,14 @@ function setupBoard() {
 }
 
 function updateHud() {
-  const t34 = units.find(u => u.id === 't34-1');
-  const tiger = units.find(u => u.id === 'tiger-1');
   const t34Bar = document.getElementById('hp-t34');
   const tigerBar = document.getElementById('hp-tiger');
-  if (t34 && t34Bar) t34Bar.style.width = (t34.hp / t34.maxHp) * 100 + '%';
-  if (tiger && tigerBar) tigerBar.style.width = (tiger.hp / tiger.maxHp) * 100 + '%';
+  const soviet = units.filter(u => u.faction === 'USSR');
+  const german = units.filter(u => u.faction === 'GER');
+  const sovietAlive = soviet.filter(u => u.alive);
+  const germanAlive = german.filter(u => u.alive);
+  if (t34Bar) t34Bar.style.width = (sovietAlive.reduce((sum, u) => sum + u.hp, 0) / Math.max(1, soviet.reduce((sum, u) => sum + u.maxHp, 0))) * 100 + '%';
+  if (tigerBar) tigerBar.style.width = (germanAlive.reduce((sum, u) => sum + u.hp, 0) / Math.max(1, german.reduce((sum, u) => sum + u.maxHp, 0))) * 100 + '%';
 }
 
 function actualizarIndicadorTurno() {
@@ -185,7 +221,7 @@ function finPartida(ganador) {
   if (ganador === 'USSR') {
     titulo.textContent = '¡VICTORIA SOVIÉTICA!';
     titulo.className = 'victoria-ussr';
-    sub.textContent = 'El Tiger ha sido destruido';
+    sub.textContent = 'La posición enemiga ha sido neutralizada';
   } else {
     titulo.textContent = '¡VICTORIA ALEMANA!';
     titulo.className = 'victoria-ger';
@@ -205,36 +241,40 @@ function botTurn() {
   const myUnits = units.filter(u => u.alive && u.faction === 'GER');
   const enemies = units.filter(u => u.alive && u.faction === 'USSR');
   if (!myUnits.length || !enemies.length) return;
-  const unit = myUnits[0];
-  const target = enemies.reduce((a, b) => manhattan(unit, a) <= manhattan(unit, b) ? a : b);
-  if (unit.canAttack(target)) {
-    executeAttack(unit, target);
-    setTimeout(endTurn, 900);
-    return;
-  }
-  const dx = Math.sign(target.col - unit.col);
-  const dy = Math.sign(target.row - unit.row);
-  const candidates = [];
-  if (Math.abs(target.col - unit.col) > Math.abs(target.row - unit.row)) {
-    if (dx !== 0) candidates.push({ col: unit.col + dx, row: unit.row });
-    if (dy !== 0) candidates.push({ col: unit.col, row: unit.row + dy });
-  } else {
-    if (dy !== 0) candidates.push({ col: unit.col, row: unit.row + dy });
-    if (dx !== 0) candidates.push({ col: unit.col + dx, row: unit.row });
-  }
-  let moved = false;
-  for (const c of candidates) {
-    if (unit.canMoveTo(c.col, c.row, board.squares, units)) {
-      executeMove(unit, c.col, c.row);
-      moved = true;
-      break;
-    }
-  }
-  setTimeout(() => {
+  let index = 0;
+  const actWithUnit = () => {
     if (!battleActive || estadoPartida === 'fin') return;
-    if (unit.canAttack(target)) executeAttack(unit, target);
-    setTimeout(endTurn, 700);
-  }, moved ? 800 : 200);
+    const unit = myUnits[index++];
+    if (!unit) { setTimeout(endTurn, 500); return; }
+    if (!unit.alive) { actWithUnit(); return; }
+    const currentEnemies = units.filter(u => u.alive && u.faction === 'USSR');
+    if (!currentEnemies.length) { checkGameOver(); return; }
+    const target = currentEnemies.reduce((a, b) => manhattan(unit, a) <= manhattan(unit, b) ? a : b);
+    if (unit.canAttack(target)) {
+      executeAttack(unit, target);
+      setTimeout(actWithUnit, 650);
+      return;
+    }
+    const dx = Math.sign(target.col - unit.col);
+    const dy = Math.sign(target.row - unit.row);
+    const candidates = Math.abs(target.col - unit.col) >= Math.abs(target.row - unit.row)
+      ? [{ col: unit.col + dx, row: unit.row }, { col: unit.col, row: unit.row + dy }]
+      : [{ col: unit.col, row: unit.row + dy }, { col: unit.col + dx, row: unit.row }];
+    let moved = false;
+    for (const c of candidates) {
+      if (unit.canMoveTo(c.col, c.row, board.squares, units)) {
+        executeMove(unit, c.col, c.row);
+        moved = true;
+        break;
+      }
+    }
+    setTimeout(() => {
+      if (!battleActive || estadoPartida === 'fin') return;
+      if (unit.alive && unit.canAttack(target) && target.alive) executeAttack(unit, target);
+      setTimeout(actWithUnit, 500);
+    }, moved ? 650 : 180);
+  };
+  actWithUnit();
 }
 function manhattan(a, b) { return Math.abs(a.col - b.col) + Math.abs(a.row - b.row); }
 
